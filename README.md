@@ -1,23 +1,34 @@
-# openttd-civ6-mashup
+# Civilization Simulation
 
-A from-source overhaul of [OpenTTD](https://www.openttd.org/) into **Civilization Simulation** (working title): a single-player civilization-scale strategy game with Civ VI–inspired exploration and OpenTTD’s build-and-mod philosophy.
+**Working title.** A from-source overhaul of [OpenTTD](https://www.openttd.org/) into a single-player, civilization-scale strategy game.
 
-See [STRATEGY.md](STRATEGY.md) for product pillars and tracks. Specs: [Milestone A](docs/superpowers/specs/2026-07-21-civ-sim-milestone-a-design.md), [Milestone B](docs/superpowers/specs/2026-07-21-civ-sim-milestone-b-design.md).
+Explore a fogged map, found cities, and grow a society over deep time — Civ VI–inspired exploration with OpenTTD’s build-and-mod philosophy. No rival empires: the challenge is scale, infrastructure, and the consequences of your own decisions.
 
-This repository is the mashup project — not an official OpenTTD release mirror. Upstream OpenTTD remains available as the `upstream` git remote.
+This repository is the mashup project, **not** an official OpenTTD release. Upstream OpenTTD is available as the `upstream` git remote.
 
-## Status
+## What’s working now
 
-**Milestone A:** turn-based loop, fog of war, scout exploration.  
-**Milestone B:** found cities, abstract population / growth stages, city markers + City Info panel. Use **Found City** on the civ panel; **End Turn** grows population.
+| Milestone | Status | What you get |
+|-----------|--------|--------------|
+| **A** — Foundation | Playable | Turn-based loop, fog of war, scout exploration |
+| **B** — Settlement | Playable | Found cities, abstract population / growth stages, city markers + City Info panel |
+
+**In-game:** use **Found City** on the civ panel; **End Turn** advances the calendar and grows population.
+
+Product pillars and roadmap: [STRATEGY.md](STRATEGY.md).  
+Design specs: [Milestone A](docs/superpowers/specs/2026-07-21-civ-sim-milestone-a-design.md) · [Milestone B](docs/superpowers/specs/2026-07-21-civ-sim-milestone-b-design.md).
+
+## Not in scope (yet)
+
+Rival civilizations, individual citizen placement, OpenTTD vehicle logistics as the core loop, traditional victory screens. See [STRATEGY.md](STRATEGY.md) for the full track list (districts, world gen, tech/peril, modding).
 
 ## Build (Windows)
 
-Prerequisites:
+**Prerequisites**
 
 - Visual Studio 2022 with C++ workload
 - [CMake](https://cmake.org/) 3.16+
-- [vcpkg](https://github.com/microsoft/vcpkg) (this tree uses `C:/vcpkg` in `CMakeUserPresets.json` — adjust if yours differs)
+- [vcpkg](https://github.com/microsoft/vcpkg) — this tree expects `C:/vcpkg` in `CMakeUserPresets.json` (adjust if yours differs)
 
 From a **VS Developer** shell (or after loading `VsDevCmd.bat`):
 
@@ -29,7 +40,7 @@ cmake --build build --config RelWithDebInfo
 
 You need a graphics base set (e.g. [OpenGFX](https://www.openttd.org/downloads/opengfx-releases/latest)). Put it in `%APPDATA%\OpenTTD\baseset`.
 
-More detail: [COMPILING.md](COMPILING.md).
+Linux, macOS, and dependency details: [COMPILING.md](COMPILING.md).
 
 ## Remotes
 
@@ -37,6 +48,13 @@ More detail: [COMPILING.md](COMPILING.md).
 |--------|---------|
 | `origin` | This project — https://github.com/Enazzzz/openttd-civ6-mashup |
 | `upstream` | Official OpenTTD — https://github.com/OpenTTD/OpenTTD |
+
+## Contributing & docs
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to contribute
+- [CODINGSTYLE.md](CODINGSTYLE.md) — code style
+- [known-bugs.md](known-bugs.md) — known issues
+- [changelog.md](changelog.md) — history
 
 ## License
 
