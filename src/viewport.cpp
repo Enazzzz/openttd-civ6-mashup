@@ -90,6 +90,10 @@
 #include "network/network_func.h"
 #include "framerate_type.h"
 #include "viewport_cmd.h"
+#include "civ/civ_mode.h"
+#include "civ/civ_fog.h"
+#include "civ/civ_unit.h"
+#include "civ/civ_city.h"
 
 #include <forward_list>
 #include <stack>
@@ -98,6 +102,7 @@
 
 #include "table/strings.h"
 #include "table/string_colours.h"
+#include "table/sprites.h"
 
 #include "safeguards.h"
 
@@ -1313,8 +1318,31 @@ static void ViewportAddLandscape()
 				_vd.last_foundation_child[FoundationPart::Normal] = LAST_CHILD_NONE;
 				_vd.last_foundation_child[FoundationPart::Halftile] = LAST_CHILD_NONE;
 
-				_tile_type_procs[tile_type]->draw_tile_proc(&_cur_ti);
-				if (_cur_ti.tile != INVALID_TILE) DrawTileSelection(&_cur_ti);
+				/* Civ fog of war: shroud unexplored tiles; dim explored. */
+				CivFogState fog = CivFogState::Visible;
+				if (IsCivGameplayActive() && _cur_ti.tile != INVALID_TILE) {
+					fog = CivFogGet(_cur_ti.tile);
+				}
+
+				if (fog == CivFogState::Unexplored) {
+					/* Paint as void / black shroud. */
+					std::tie(_cur_ti.tileh, _cur_ti.z) = GetTilePixelSlopeOutsideMap(tilecoord.x, tilecoord.y);
+					_tile_type_procs[TileType::Void]->draw_tile_proc(&_cur_ti);
+				} else {
+					_tile_type_procs[tile_type]->draw_tile_proc(&_cur_ti);
+					if (fog == CivFogState::Explored) {
+						/* Grey veil over last-known terrain. */
+						DrawGroundSprite(SPR_FLAT_BARE_LAND, PALETTE_CRASH);
+					}
+					if (_cur_ti.tile != INVALID_TILE && CivCityIsCityTile(_cur_ti.tile) && fog != CivFogState::Unexplored) {
+						/* City centre marker (distinct from scout blue). */
+						DrawGroundSprite(SPR_DOT, PALETTE_SEL_TILE_RED);
+					}
+					if (_cur_ti.tile != INVALID_TILE && CivUnitIsScoutTile(_cur_ti.tile) && fog == CivFogState::Visible) {
+						DrawGroundSprite(SPR_DOT, PALETTE_SEL_TILE_BLUE);
+					}
+					if (_cur_ti.tile != INVALID_TILE) DrawTileSelection(&_cur_ti);
+				}
 			}
 		}
 	}
@@ -2498,6 +2526,16 @@ static void PlaceObject()
 
 bool HandleViewportClicked(const Viewport &vp, int x, int y)
 {
+	/* Civ scout selection / movement takes priority over stock vehicle click handling. */
+	if (IsCivGameplayActive()) {
+		Point pt = TranslateXYToTileCoord(vp, x, y);
+		if (pt.x != -1) {
+			TileIndex tile = TileVirtXY(pt.x, pt.y);
+			if (CivCityHandleTileClick(tile)) return true;
+			if (CivUnitHandleTileClick(tile)) return true;
+		}
+	}
+
 	const Vehicle *v = CheckClickOnVehicle(vp, x, y);
 
 	if (_thd.place_mode & HT_VEHICLE) {

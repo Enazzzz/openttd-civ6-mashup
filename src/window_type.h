@@ -743,6 +743,18 @@ enum class WindowClass : uint16_t {
 	 */
 	Help,
 
+	/**
+	 * Civilization Simulation turn panel; %Window numbers:
+	 *   - 0 = civ turn widgets
+	 */
+	CivTurnPanel,
+
+	/**
+	 * Civilization Simulation city info panel; %Window numbers:
+	 *   - 0 = city info widgets
+	 */
+	CivCityPanel,
+
 	Invalid = 0xFFFF, ///< Invalid window.
 };
 

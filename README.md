@@ -1,12 +1,15 @@
 # openttd-civ6-mashup
 
-A from-source overhaul of [OpenTTD](https://www.openttd.org/), aimed at turning the transport sim into its own game with Civilization VI–inspired systems layered onto the OpenTTD engine.
+A from-source overhaul of [OpenTTD](https://www.openttd.org/) into **Civilization Simulation** (working title): a single-player civilization-scale strategy game with Civ VI–inspired exploration and OpenTTD’s build-and-mod philosophy.
 
-This repository is the mashup project — not an official OpenTTD release mirror. Upstream OpenTTD remains available as the `upstream` git remote for reference and merges.
+See [STRATEGY.md](STRATEGY.md) for product pillars and tracks. Specs: [Milestone A](docs/superpowers/specs/2026-07-21-civ-sim-milestone-a-design.md), [Milestone B](docs/superpowers/specs/2026-07-21-civ-sim-milestone-b-design.md).
+
+This repository is the mashup project — not an official OpenTTD release mirror. Upstream OpenTTD remains available as the `upstream` git remote.
 
 ## Status
 
-Early setup: OpenTTD builds and runs from this tree on Windows (MSVC + vcpkg). Gameplay mashup work comes next.
+**Milestone A:** turn-based loop, fog of war, scout exploration.  
+**Milestone B:** found cities, abstract population / growth stages, city markers + City Info panel. Use **Found City** on the civ panel; **End Turn** grows population.
 
 ## Build (Windows)
 
@@ -24,7 +27,7 @@ cmake --build build --config RelWithDebInfo
 .\scripts\run-openttd.ps1
 ```
 
-You need a graphics base set (e.g. [OpenGFX](https://www.openttd.org/downloads/opengfx-releases/latest)). Put it in `%APPDATA%\OpenTTD\baseset` or let the in-game content download handle it once bootstrap works.
+You need a graphics base set (e.g. [OpenGFX](https://www.openttd.org/downloads/opengfx-releases/latest)). Put it in `%APPDATA%\OpenTTD\baseset`.
 
 More detail: [COMPILING.md](COMPILING.md).
 
@@ -37,4 +40,4 @@ More detail: [COMPILING.md](COMPILING.md).
 
 ## License
 
-OpenTTD (and this derivative) is licensed under the **GNU General Public License v2.0**. See [COPYING.md](COPYING.md) and [CREDITS.md](CREDITS.md). Third-party libraries ship under their own licenses as documented upstream.
+OpenTTD (and this derivative) is licensed under the **GNU General Public License v2.0**. See [COPYING.md](COPYING.md) and [CREDITS.md](CREDITS.md).

@@ -28,6 +28,8 @@
 #include "timer/timer.h"
 #include "timer/timer_game_calendar.h"
 #include "timer/timer_window.h"
+#include "civ/civ_mode.h"
+#include "civ/civ_turn.h"
 
 #include "widgets/statusbar_widget.h"
 
@@ -109,8 +111,12 @@ struct StatusBarWindow : Window {
 		tr.top = CentreBounds(r.top, r.bottom, GetCharacterHeight(FontSize::Normal));
 		switch (widget) {
 			case WID_S_LEFT:
-				/* Draw the date */
-				DrawString(tr, GetString(STR_JUST_DATE_LONG, TimerGameCalendar::date), TextColour::White, AlignmentH::Centre);
+				/* Civ mode: show civ calendar instead of stock transport date. */
+				if (IsCivGameplayActive()) {
+					DrawString(tr, CivGetCalendarLabel(), TextColour::White, AlignmentH::Centre);
+				} else {
+					DrawString(tr, GetString(STR_JUST_DATE_LONG, TimerGameCalendar::date), TextColour::White, AlignmentH::Centre);
+				}
 				break;
 
 			case WID_S_RIGHT: {

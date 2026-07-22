@@ -1,0 +1,14 @@
+add_files(
+	civ_mode.cpp
+	civ_mode.h
+	civ_fog.cpp
+	civ_fog.h
+	civ_turn.cpp
+	civ_turn.h
+	civ_unit.cpp
+	civ_unit.h
+	civ_city.cpp
+	civ_city.h
+	civ_gui.cpp
+	civ_gui.h
+)

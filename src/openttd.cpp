@@ -83,6 +83,7 @@
 #include "core/string_consumer.hpp"
 
 #include "linkgraph/linkgraphschedule.h"
+#include "civ/civ_mode.h"
 
 #include <system_error>
 
@@ -889,6 +890,7 @@ static void MakeNewGameDone()
 
 	CheckEngines();
 	CheckIndustries();
+	CivOnNewGame();
 	MarkWholeScreenDirty();
 }
 
@@ -1238,6 +1240,15 @@ void StateGameLoop()
 		BasePersistentStorageArray::SwitchMode(PSM_LEAVE_GAMELOOP);
 		UpdateLandscapingLimits();
 
+		CallWindowGameTickEvent();
+		NewsLoop();
+	} else if (IsCivGameplayActive()) {
+		/* Civilization Simulation: turn-based. Skip vehicle/AI/company landscape ticks. */
+		AutoRestoreBackup cur_company(_current_company, OWNER_NONE);
+		BasePersistentStorageArray::SwitchMode(PSM_ENTER_GAMELOOP);
+		AnimateAnimatedTiles();
+		BasePersistentStorageArray::SwitchMode(PSM_LEAVE_GAMELOOP);
+		UpdateLandscapingLimits();
 		CallWindowGameTickEvent();
 		NewsLoop();
 	} else {

@@ -38,6 +38,7 @@
 #include "../object_map.h"
 #include "../object_base.h"
 #include "../tree_map.h"
+#include "../civ/civ_mode.h"
 #include "../company_func.h"
 #include "../road_cmd.h"
 #include "../ai/ai.hpp"
@@ -3464,6 +3465,9 @@ bool AfterLoadGame()
 			c->settings = _settings_client.company;
 		}
 	}
+
+	/* Civilization Simulation: initialise turn/fog/scout for loaded or converted games. */
+	if (_game_mode == GameMode::Normal) CivOnNewGame();
 
 	return true;
 }

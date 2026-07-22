@@ -31,6 +31,9 @@
 #include "smallmap_gui.h"
 #include "core/enum_type.hpp"
 
+#include "civ/civ_mode.h"
+#include "civ/civ_fog.h"
+
 #include "widgets/smallmap_widget.h"
 
 #include "table/strings.h"
@@ -1334,6 +1337,11 @@ protected:
 		TileType et = TileType::Void;         // Effective tile type at that position.
 
 		for (TileIndex ti : ta) {
+			/* Civ fog: shroud unexplored tiles on the minimap. */
+			if (IsCivGameplayActive() && CivFogGet(ti) == CivFogState::Unexplored) {
+				return MKCOLOUR_XXXX(PC_BLACK);
+			}
+
 			TileType ttype = GetTileType(ti);
 
 			switch (ttype) {
