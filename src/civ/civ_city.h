@@ -3,7 +3,7 @@
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  */
 
-/** @file civ_city.h Abstract civ cities (Milestone B). */
+/** @file civ_city.h Abstract civ cities (Milestone B/C). */
 
 #ifndef CIV_CITY_H
 #define CIV_CITY_H
@@ -19,6 +19,8 @@ static constexpr uint CIV_CITY_FOOD_PER_POP_TICK = 10;
 static constexpr uint CIV_CITY_POP_PER_FOOD_TICK = 50;
 static constexpr uint CIV_CITY_FOUNDING_POP = 100;
 static constexpr uint CIV_CITY_SIGHT_RADIUS = 2;
+static constexpr int32_t CIV_CITY_STARTING_GOLD = 100;
+static constexpr int32_t CIV_CITY_GOLD_PER_TURN = 3;
 
 /** Growth stage derived from abstract population. */
 enum class CivCityStage : uint8_t {
@@ -36,6 +38,13 @@ struct CivCity {
 	uint32_t population = 0;
 	CivCityStage stage = CivCityStage::Settlement;
 	int32_t food_stock = 0;
+	/* Milestone C economy stocks */
+	int32_t gold = 0;
+	int32_t production = 0;
+	int32_t science = 0;
+	int32_t defense = 0;
+	int32_t iron = 0;
+	int32_t equipment = 0;
 };
 
 using CivCityID = int;
@@ -45,6 +54,7 @@ void CivCityOnEndTurn();
 
 uint CivCityCount();
 const CivCity *CivCityGet(CivCityID id);
+CivCity *CivCityGetMutable(CivCityID id);
 CivCityID CivCityGetAtTile(TileIndex tile);
 bool CivCityIsCityTile(TileIndex tile);
 
@@ -57,7 +67,7 @@ bool CivCityCanFoundAt(TileIndex tile);
  */
 CivCityID CivCityTryFoundAt(TileIndex tile);
 
-/** Estimated food yield for a city this turn (before cap application on growth). */
+/** Estimated food yield for a city this turn (land tiles only). */
 uint CivCityEstimateFoodYield(CivCityID id);
 
 CivCityStage CivCityStageFromPopulation(uint32_t population);

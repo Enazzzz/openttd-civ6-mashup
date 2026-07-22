@@ -94,6 +94,8 @@
 #include "civ/civ_fog.h"
 #include "civ/civ_unit.h"
 #include "civ/civ_city.h"
+#include "civ/civ_district.h"
+#include "civ/civ_iron.h"
 
 #include <forward_list>
 #include <stack>
@@ -1334,9 +1336,22 @@ static void ViewportAddLandscape()
 						/* Grey veil over last-known terrain. */
 						DrawGroundSprite(SPR_FLAT_BARE_LAND, PALETTE_CRASH);
 					}
-					if (_cur_ti.tile != INVALID_TILE && CivCityIsCityTile(_cur_ti.tile) && fog != CivFogState::Unexplored) {
-						/* City centre marker (distinct from scout blue). */
-						DrawGroundSprite(SPR_DOT, PALETTE_SEL_TILE_RED);
+					if (_cur_ti.tile != INVALID_TILE && fog != CivFogState::Unexplored) {
+						/* Iron resource marker (subtle; under district/city markers). */
+						if (CivIronHas(_cur_ti.tile)) {
+							DrawGroundSprite(SPR_DOT, PALETTE_TO_GREY);
+						}
+						const CivDistrictID did = CivDistrictGetAtTile(_cur_ti.tile);
+						if (did >= 0) {
+							const CivDistrict *d = CivDistrictGet(did);
+							if (d != nullptr) {
+								DrawGroundSprite(SPR_DOT, CivDistrictTypePalette(d->type));
+							}
+						}
+						if (CivCityIsCityTile(_cur_ti.tile)) {
+							/* City centre marker (distinct from scout blue). */
+							DrawGroundSprite(SPR_DOT, PALETTE_SEL_TILE_RED);
+						}
 					}
 					if (_cur_ti.tile != INVALID_TILE && CivUnitIsScoutTile(_cur_ti.tile) && fog == CivFogState::Visible) {
 						DrawGroundSprite(SPR_DOT, PALETTE_SEL_TILE_BLUE);
@@ -2526,11 +2541,14 @@ static void PlaceObject()
 
 bool HandleViewportClicked(const Viewport &vp, int x, int y)
 {
-	/* Civ scout selection / movement takes priority over stock vehicle click handling. */
+	/* Civ place-mode / city / scout take priority over stock vehicle click handling. */
 	if (IsCivGameplayActive()) {
 		Point pt = TranslateXYToTileCoord(vp, x, y);
 		if (pt.x != -1) {
 			TileIndex tile = TileVirtXY(pt.x, pt.y);
+			if (CivDistrictIsPlacing()) {
+				if (CivDistrictHandlePlaceClick(tile)) return true;
+			}
 			if (CivCityHandleTileClick(tile)) return true;
 			if (CivUnitHandleTileClick(tile)) return true;
 		}

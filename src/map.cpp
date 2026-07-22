@@ -14,6 +14,7 @@
 #include "string_func.h"
 #include "pathfinder/water_regions.h"
 #include "civ/civ_fog.h"
+#include "civ/civ_iron.h"
 
 #include "safeguards.h"
 
@@ -60,6 +61,7 @@
 
 	AllocateWaterRegions();
 	CivFogAllocate();
+	CivIronAllocate();
 }
 
 /* static */ void Map::CountLandTiles()

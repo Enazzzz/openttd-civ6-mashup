@@ -11,6 +11,7 @@
 #include "civ_turn.h"
 #include "civ_unit.h"
 #include "civ_city.h"
+#include "civ_iron.h"
 #include "civ_gui.h"
 #include "../openttd.h"
 #include "../safeguards.h"
@@ -32,6 +33,7 @@ void CivOnNewGame()
 	CivFogReset();
 	CivTurnReset();
 	CivCityReset();
+	CivIronGenerate();
 	CivUnitReset();
 	CivUnitSpawnScoutNearMapCentre();
 	CivFogRefreshVisibility();

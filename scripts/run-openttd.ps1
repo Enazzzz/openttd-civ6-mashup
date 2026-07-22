@@ -7,7 +7,7 @@ $build = Join-Path $root "build"
 $exe = Join-Path $build "RelWithDebInfo\openttd.exe"
 
 if (-not (Test-Path $exe)) {
-	Write-Error "Missing $exe — build first:`n  cmake --build build --config RelWithDebInfo"
+	Write-Error "Missing $exe - build first:`n  cmake --build build --config RelWithDebInfo"
 }
 
 # Keep BinaryDir data in sync with the shared build outputs (lang/baseset/ai/game).

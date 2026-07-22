@@ -12,11 +12,12 @@ This repository is the mashup project, **not** an official OpenTTD release. Upst
 |-----------|--------|--------------|
 | **A** — Foundation | Playable | Turn-based loop, fog of war, scout exploration |
 | **B** — Settlement | Playable | Found cities, abstract population / growth stages, city markers + City Info panel |
+| **C** — Districts & economy | Playable | 2×2 districts, city stocks, iron → equipment chain |
 
-**In-game:** use **Found City** on the civ panel; **End Turn** advances the calendar and grows population.
+**In-game:** use **Found City** on the civ panel; **End Turn** advances the calendar and grows population / stocks; open a city and place districts (50 gold each) by clicking the NW tile of a 2×2 footprint.
 
 Product pillars and roadmap: [STRATEGY.md](STRATEGY.md).  
-Design specs: [Milestone A](docs/superpowers/specs/2026-07-21-civ-sim-milestone-a-design.md) · [Milestone B](docs/superpowers/specs/2026-07-21-civ-sim-milestone-b-design.md).
+Design specs: [Milestone A](docs/superpowers/specs/2026-07-21-civ-sim-milestone-a-design.md) · [Milestone B](docs/superpowers/specs/2026-07-21-civ-sim-milestone-b-design.md) · [Milestone C](docs/superpowers/specs/2026-07-22-civ-sim-milestone-c-design.md).
 
 ## Not in scope (yet)
 

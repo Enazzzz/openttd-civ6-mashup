@@ -9,6 +9,10 @@ add_files(
 	civ_unit.h
 	civ_city.cpp
 	civ_city.h
+	civ_iron.cpp
+	civ_iron.h
+	civ_district.cpp
+	civ_district.h
 	civ_gui.cpp
 	civ_gui.h
 )
