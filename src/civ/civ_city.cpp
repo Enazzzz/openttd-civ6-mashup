@@ -10,8 +10,20 @@
 #include "civ_fog.h"
 #include "civ_gui.h"
 #include "civ_district.h"
+#include "civ_unit.h"
+#include "civ_city_visual.h"
+#include "civ_iron.h"
+#include "civ_resource.h"
+#include "civ_map.h"
+#include "civ_mode.h"
+#include "civ_tech.h"
+#include "civ_gov.h"
+#include "civ_disaster.h"
 #include "../map_func.h"
 #include "../water_map.h"
+#include "../clear_map.h"
+#include "../tree_map.h"
+#include "../tile_map.h"
 #include "../viewport_func.h"
 #include "../window_func.h"
 #include "../error_func.h"
@@ -47,6 +59,10 @@ const char *CivCityStageName(CivCityStage stage)
 void CivCityReset()
 {
 	CivDistrictReset();
+	CivCityVisualReset();
+	CivTechReset();
+	CivGovReset();
+	CivDisasterReset();
 	for (auto &c : _civ_cities) {
 		if (c.exists) MarkTileDirtyByTile(c.tile);
 		c = CivCity{};
@@ -111,6 +127,69 @@ static bool CivCityIsLandTile(TileIndex tile)
 	return true;
 }
 
+uint CivTileFoodYield(TileIndex tile)
+{
+	if (!IsValidTile(tile)) return 0;
+	if (IsWaterTile(tile) && !IsCoastTile(tile)) return 0;
+	if (IsTileType(tile, TileType::Trees)) return 2;
+	if (IsTileType(tile, TileType::Clear)) {
+		if (IsClearGround(tile, ClearGround::Desert)) return 0;
+		/* Builder-planted farms are richer than wild grassland. */
+		if (IsClearGround(tile, ClearGround::Fields)) return 3;
+	}
+	if (GetTropicZone(tile) == TropicZone::Desert) return 0;
+	if (!CivCityIsLandTile(tile)) return 0;
+	return 1;
+}
+
+/** Nearest city whose food radius covers \a tile, or -1. */
+static CivCityID CivTileOwningCity(TileIndex tile)
+{
+	if (!IsValidTile(tile)) return -1;
+	CivCityID best = -1;
+	uint best_dist = UINT_MAX;
+	for (CivCityID i = 0; i < static_cast<CivCityID>(CIV_MAX_CITIES); i++) {
+		const CivCity *c = CivCityGet(i);
+		if (c == nullptr) continue;
+		const uint dist = CivDistanceMaxWrap(c->tile, tile);
+		if (dist <= CIV_CITY_FOOD_RADIUS && dist < best_dist) {
+			best_dist = dist;
+			best = i;
+		}
+	}
+	return best;
+}
+
+std::string CivTileYieldLabel(TileIndex tile)
+{
+	if (!IsValidTile(tile)) return "Unexplored";
+	if (IsCivGameplayActive() && CivFogGet(tile) == CivFogState::Unexplored) {
+		return "Unexplored";
+	}
+
+	std::string line = fmt::format("Food {}", CivTileFoodYield(tile));
+	if (IsTileType(tile, TileType::Clear) && IsClearGround(tile, ClearGround::Fields)) {
+		line += " · Farm";
+	}
+	CivResourceType res = CivResourceGet(tile);
+	if (res != CivResourceType::None) {
+		line += fmt::format(" · {}", CivResourceTypeName(res));
+	}
+
+	CivDistrictID did = CivDistrictGetAtTile(tile);
+	if (did >= 0) {
+		const CivDistrict *d = CivDistrictGet(did);
+		if (d != nullptr) line += fmt::format(" · {}", CivDistrictTypeName(d->type));
+	}
+
+	CivCityID owner = CivTileOwningCity(tile);
+	if (owner >= 0) {
+		const CivCity *c = CivCityGet(owner);
+		if (c != nullptr) line += fmt::format(" · {}", c->name);
+	}
+	return line;
+}
+
 static uint CivCityCountFoodTiles(TileIndex centre)
 {
 	if (!IsValidTile(centre)) return 0;
@@ -122,11 +201,9 @@ static uint CivCityCountFoodTiles(TileIndex centre)
 	for (int dy = -r; dy <= r; dy++) {
 		for (int dx = -r; dx <= r; dx++) {
 			if (std::max(std::abs(dx), std::abs(dy)) > r) continue;
-			const int x = cx + dx;
-			const int y = cy + dy;
-			if (x < 0 || y < 0 || x >= static_cast<int>(Map::SizeX()) || y >= static_cast<int>(Map::SizeY())) continue;
-			TileIndex t = TileXY(x, y);
-			if (CivCityIsLandTile(t)) count++;
+			TileIndex t = CivTileXY(cx + dx, cy + dy);
+			if (t == INVALID_TILE) continue;
+			count += CivTileFoodYield(t);
 		}
 	}
 	return std::min(count, CIV_CITY_FOOD_YIELD_CAP);
@@ -140,7 +217,7 @@ bool CivCityCanFoundAt(TileIndex tile)
 
 	for (const auto &c : _civ_cities) {
 		if (!c.exists) continue;
-		if (DistanceMax(c.tile, tile) < CIV_CITY_MIN_SEPARATION) return false;
+		if (CivDistanceMaxWrap(c.tile, tile) < CIV_CITY_MIN_SEPARATION) return false;
 	}
 	return true;
 }
@@ -175,8 +252,11 @@ CivCityID CivCityTryFoundAt(TileIndex tile)
 
 	CivFogRevealAround(tile, CIV_CITY_SIGHT_RADIUS);
 	MarkTileDirtyByTile(tile);
+	CivCityVisualRebuild(slot);
+	/* Prototype: one Builder appears beside the Capital when first founded. */
+	if (is_first_city) CivUnitSpawnBuilderNear(tile);
 	CivCitySetFocused(slot);
-	InvalidateWindowData(WindowClass::CivTurnPanel, 0);
+	CivGuiInvalidateAll();
 	InvalidateWindowData(WindowClass::CivCityPanel, 0);
 	return slot;
 }
@@ -190,18 +270,26 @@ uint CivCityEstimateFoodYield(CivCityID id)
 
 void CivCityOnEndTurn()
 {
-	/* 1) Base land food into stock. */
+	/* 1) Base land food + gold (gov / tech modifiers). */
 	for (CivCityID i = 0; i < static_cast<CivCityID>(CIV_MAX_CITIES); i++) {
 		CivCity &c = _civ_cities[i];
 		if (!c.exists) continue;
 		c.food_stock += static_cast<int32_t>(CivCityCountFoodTiles(c.tile));
-		c.gold += CIV_CITY_GOLD_PER_TURN;
+		c.food_stock += CivTechFoodBonusPerCity();
+
+		int32_t gold = CIV_CITY_GOLD_PER_TURN + CivTechGoldBonusPerCity();
+		gold = (gold * CivGovGoldMultPercent()) / 100;
+		c.gold += gold;
+		c.production += CivTechProductionBonusPerCity();
 	}
 
 	/* 2) District yields (Residential food helps same-turn pop conversion). */
 	CivDistrictOnEndTurn();
 
-	/* 3) Convert food stock to population. */
+	/* 3) Empire research from science generation. */
+	CivTechOnEndTurn();
+
+	/* 4) Convert food stock to population. */
 	for (CivCityID i = 0; i < static_cast<CivCityID>(CIV_MAX_CITIES); i++) {
 		CivCity &c = _civ_cities[i];
 		if (!c.exists) continue;
@@ -212,10 +300,14 @@ void CivCityOnEndTurn()
 		}
 		c.stage = CivCityStageFromPopulation(c.population);
 		MarkTileDirtyByTile(c.tile);
+		/* Rebuild overlays from existing pop/stage (no new growth logic). */
+		CivCityVisualRebuild(i);
 	}
 
-	InvalidateWindowData(WindowClass::CivTurnPanel, 0);
-	InvalidateWindowData(WindowClass::CivCityPanel, 0);
+	/* 5) Famine / disease / collapse after growth. */
+	CivDisasterOnEndTurn();
+
+	CivGuiInvalidateAll();
 }
 
 bool CivCityHandleTileClick(TileIndex tile)
@@ -224,6 +316,6 @@ bool CivCityHandleTileClick(TileIndex tile)
 	if (id < 0) return false;
 	CivCitySetFocused(id);
 	ScrollMainWindowToTile(tile);
-	InvalidateWindowData(WindowClass::CivTurnPanel, 0);
+	CivGuiInvalidateAll();
 	return true;
 }

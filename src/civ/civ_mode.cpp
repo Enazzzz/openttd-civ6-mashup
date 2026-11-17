@@ -12,8 +12,12 @@
 #include "civ_unit.h"
 #include "civ_city.h"
 #include "civ_iron.h"
+#include "civ_resource.h"
 #include "civ_gui.h"
+#include "civ_world.h"
 #include "../openttd.h"
+#include "../settings_type.h"
+#include "../window_func.h"
 #include "../safeguards.h"
 
 bool IsCivMode()
@@ -33,10 +37,13 @@ void CivOnNewGame()
 	CivFogReset();
 	CivTurnReset();
 	CivCityReset();
-	CivIronGenerate();
+	CivResourceGenerate();
 	CivUnitReset();
 	CivUnitSpawnScoutNearMapCentre();
 	CivFogRefreshVisibility();
+	CivWorldSetSeed(_settings_game.game_creation.generation_seed);
+	/* Ensure OpenTTD chrome stays gone if something re-showed vital windows. */
+	HideVitalWindows();
 	ShowCivTurnPanel();
 }
 
@@ -44,6 +51,7 @@ void CivOnShutdownGame()
 {
 	CivCityReset();
 	CivUnitReset();
+	CivWorldReset();
 	HideCivTurnPanel();
 	HideCivCityPanel();
 }

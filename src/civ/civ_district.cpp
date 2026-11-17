@@ -8,7 +8,11 @@
 #include "../stdafx.h"
 #include "civ_district.h"
 #include "civ_iron.h"
+#include "civ_resource.h"
+#include "civ_map.h"
 #include "civ_fog.h"
+#include "civ_tech.h"
+#include "civ_gui.h"
 #include "../map_func.h"
 #include "../water_map.h"
 #include "../viewport_func.h"
@@ -134,7 +138,7 @@ bool CivDistrictCanPlace(CivCityID city, CivDistrictType type, TileIndex origin)
 			if (!CivDistrictIsLandTile(t)) return false;
 			if (CivCityIsCityTile(t)) return false;
 			if (CivDistrictIsDistrictTile(t)) return false;
-			if (DistanceMax(c->tile, t) > CIV_DISTRICT_MAX_CITY_DIST) return false;
+			if (CivDistanceMaxWrap(c->tile, t) > CIV_DISTRICT_MAX_CITY_DIST) return false;
 		}
 	}
 	return true;
@@ -176,7 +180,7 @@ CivDistrictID CivDistrictTryPlace(CivCityID city, CivDistrictType type, TileInde
 
 	CivDistrictCancelPlace();
 	InvalidateWindowData(WindowClass::CivCityPanel, 0);
-	InvalidateWindowData(WindowClass::CivTurnPanel, 0);
+	CivGuiInvalidateAll();
 	return slot;
 }
 
@@ -245,27 +249,44 @@ void CivDistrictOnEndTurn()
 				const int ox = static_cast<int>(TileX(d.origin));
 				const int oy = static_cast<int>(TileY(d.origin));
 				bool on_iron = false;
-				for (int dy = 0; dy < static_cast<int>(CIV_DISTRICT_SIZE) && !on_iron; dy++) {
+				bool on_stone = false;
+				for (int dy = 0; dy < static_cast<int>(CIV_DISTRICT_SIZE); dy++) {
 					for (int dx = 0; dx < static_cast<int>(CIV_DISTRICT_SIZE); dx++) {
-						if (CivIronHas(TileXY(ox + dx, oy + dy))) {
-							on_iron = true;
-							break;
-						}
+						TileIndex t = CivTileXY(ox + dx, oy + dy);
+						if (t == INVALID_TILE) continue;
+						if (CivResourceHas(t, CivResourceType::Iron)) on_iron = true;
+						if (CivResourceHas(t, CivResourceType::Stone)) on_stone = true;
 					}
 				}
-				if (on_iron) c->iron += 2;
+				if (on_iron) c->iron += 2 + CivTechIronBonusOnIron();
+				if (on_stone) c->production += 3;
 				break;
 			}
 			case CivDistrictType::University:
 				c->science += 6;
 				break;
-			case CivDistrictType::Military:
+			case CivDistrictType::Military: {
 				c->defense += 4;
-				if (c->iron >= 5) {
-					c->iron -= 5;
+				/* Horses in/near footprint: cheaper iron→equipment (3 iron instead of 5). */
+				bool near_horses = false;
+				const int ox = static_cast<int>(TileX(d.origin));
+				const int oy = static_cast<int>(TileY(d.origin));
+				for (int dy = -1; dy <= static_cast<int>(CIV_DISTRICT_SIZE) && !near_horses; dy++) {
+					for (int dx = -1; dx <= static_cast<int>(CIV_DISTRICT_SIZE); dx++) {
+						TileIndex t = CivTileXY(ox + dx, oy + dy);
+						if (t != INVALID_TILE && CivResourceHas(t, CivResourceType::Horses)) {
+							near_horses = true;
+							break;
+						}
+					}
+				}
+				const int32_t cost = near_horses ? 3 : 5;
+				if (c->iron >= cost) {
+					c->iron -= cost;
 					c->equipment += 1;
 				}
 				break;
+			}
 		}
 	}
 }

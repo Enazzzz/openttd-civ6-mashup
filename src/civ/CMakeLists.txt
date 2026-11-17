@@ -9,10 +9,24 @@ add_files(
 	civ_unit.h
 	civ_city.cpp
 	civ_city.h
-	civ_iron.cpp
+	civ_resource.cpp
+	civ_resource.h
 	civ_iron.h
+	civ_map.h
 	civ_district.cpp
 	civ_district.h
+	civ_terrain.cpp
+	civ_terrain.h
+	civ_city_visual.cpp
+	civ_city_visual.h
+	civ_tech.cpp
+	civ_tech.h
+	civ_gov.cpp
+	civ_gov.h
+	civ_disaster.cpp
+	civ_disaster.h
+	civ_world.cpp
+	civ_world.h
 	civ_gui.cpp
 	civ_gui.h
 )

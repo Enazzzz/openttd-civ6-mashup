@@ -9,6 +9,7 @@
 #include "civ_fog.h"
 #include "civ_mode.h"
 #include "civ_unit.h"
+#include "civ_map.h"
 #include "../map_func.h"
 #include "../viewport_func.h"
 #include "../gfx_func.h"
@@ -66,11 +67,8 @@ void CivFogRevealAround(TileIndex centre, uint radius)
 		for (int dx = -r; dx <= r; dx++) {
 			/* Chebyshev distance (Civ-style diamond/square sight). */
 			if (std::max(std::abs(dx), std::abs(dy)) > r) continue;
-			const int x = cx + dx;
-			const int y = cy + dy;
-			if (x < 0 || y < 0 || x >= static_cast<int>(Map::SizeX()) || y >= static_cast<int>(Map::SizeY())) continue;
-			TileIndex t = TileXY(x, y);
-			if (!IsValidTile(t)) continue;
+			TileIndex t = CivTileXY(static_cast<int>(cx) + dx, static_cast<int>(cy) + dy);
+			if (t == INVALID_TILE || !IsValidTile(t)) continue;
 			CivFogSet(t, CivFogState::Visible);
 		}
 	}

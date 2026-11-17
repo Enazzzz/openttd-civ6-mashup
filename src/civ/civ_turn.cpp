@@ -10,6 +10,7 @@
 #include "civ_fog.h"
 #include "civ_unit.h"
 #include "civ_city.h"
+#include "civ_terrain.h"
 #include "civ_gui.h"
 #include "../window_func.h"
 #include "../safeguards.h"
@@ -23,7 +24,8 @@ void CivTurnReset()
 {
 	_civ_turn = 0;
 	_civ_year = CIV_START_YEAR;
-	InvalidateWindowData(WindowClass::CivTurnPanel, 0);
+	CivTerrainReset();
+	CivGuiInvalidateAll();
 }
 
 void CivEndTurn()
@@ -31,9 +33,11 @@ void CivEndTurn()
 	_civ_turn++;
 	_civ_year += CIV_EARLY_YEARS_PER_TURN;
 	CivUnitRefillMovement();
+	/* Terrain first so food / districts see the same-turn landscape. */
+	CivTerrainOnEndTurn();
 	CivCityOnEndTurn();
 	CivFogRefreshVisibility();
-	InvalidateWindowData(WindowClass::CivTurnPanel, 0);
+	CivGuiInvalidateAll();
 	InvalidateWindowData(WindowClass::CivCityPanel, 0);
 	InvalidateWindowData(WindowClass::Statusbar, 0);
 }

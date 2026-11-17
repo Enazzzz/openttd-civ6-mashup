@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-07-21
+last_updated: 2026-07-26
 ---
 
 # Strategy — Civilization Simulation (working title)
@@ -25,11 +25,18 @@ Players who love Civilization’s long-arc decisions and OpenTTD’s “build so
 ## Tracks
 
 1. **Foundation** — Turns, fog, scout exploration (Milestone A)
-2. **Settlement** — Cities, growth stages, abstract population
-3. **Districts & economy** — Multi-tile districts, production chains (not trucks)
-4. **World** — Larger / more infinite-feeling generation; dynamic terrain; spherical long-term
-5. **Progress & peril** — Continuous tech, governments-as-modifiers, disasters/collapse
-6. **Modding** — Front-end scripts/API (OpenTTD-inspired)
+2. **Settlement** — Cities, growth stages, abstract population (Milestone B)
+3. **Districts & economy** — Multi-tile districts, production chains (not trucks) (Milestone C)
+4. **World**
+   - **D — Living terrain** (done): End Turn forest / desert / flood; weighted food
+   - **E — Presentation & units** (done): Scout + Builder sprites; city overlays; tile yields
+   - **F — World scale** (done): iron / stone / horses; larger default map; east–west wrap
+   - **H — Builder improvements** (done): chop forest / plant farm
+   - **J — Infinite / procedural** (Phase 0 scaffold): no size preset; active slab + seed; [engine draft](docs/superpowers/specs/2026-07-27-civ-sim-infinite-world-engine-design.md)
+   - **Spherical** (long-term)
+5. **Progress & peril** (Milestone G done) — Continuous tech ladder, governments-as-modifiers, famine/disease/collapse
+5b. **UI shell** (Milestone I done) — Civ6-esque HUD; OpenTTD toolbar/statusbar removed from civ play
+6. **Modding** (next) — Front-end scripts/API (OpenTTD-inspired)
 
 ## Not working on (for now)
 

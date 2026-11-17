@@ -70,6 +70,18 @@ CivCityID CivCityTryFoundAt(TileIndex tile);
 /** Estimated food yield for a city this turn (land tiles only). */
 uint CivCityEstimateFoodYield(CivCityID id);
 
+/**
+ * Per-tile food weight for civ yields: trees 2, normal land 1, desert/water 0.
+ * Shared by city growth and tile-info UI.
+ */
+uint CivTileFoodYield(TileIndex tile);
+
+/**
+ * Civ-style yield line for hover / Land Info.
+ * Unexplored → "Unexplored"; else "Food N · Iron · District · City…".
+ */
+std::string CivTileYieldLabel(TileIndex tile);
+
 CivCityStage CivCityStageFromPopulation(uint32_t population);
 const char *CivCityStageName(CivCityStage stage);
 
